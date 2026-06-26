@@ -1,0 +1,9 @@
+{
+  "_comment": "User-editable. Recurring large-cap names you watch every day. Used by Key Levels (4.8), and the front-end. Edit freely; keep symbols uppercase.",
+  "indices": ["SPY", "QQQ"],
+  "vix_symbol": "VIX",
+  "watchlist": ["AAPL", "NVDA", "TSLA", "AMD", "MSFT"],
+  "sector_etfs": ["XLK", "XLE", "XLF", "XLV", "XLY", "XLP", "XLI", "XLB", "XLU", "XLRE", "XLC"],
+  "_sec_filter_comment": "Optional. If non-empty, SEC dilution flags are filtered to these tickers only. Empty = show all recent dilution-type filings.",
+  "sec_ticker_filter": []
+}
