@@ -90,6 +90,31 @@ HALT_REASON_CODES = {
 }
 
 
+# --- Finnhub / Yahoo / news settings --------------------------------------
+FINNHUB_BASE = "https://finnhub.io/api/v1"
+# Yahoo chart is the free OHLC fallback (Finnhub /candle is paywalled).
+YAHOO_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+YAHOO_SCREENER = "https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved"
+YAHOO_VIX_SYMBOL = "^VIX"
+GOOGLE_NEWS_RSS = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
+USE_GOOGLE_NEWS = True          # optional per-ticker supplement (free, no key)
+GOOGLE_NEWS_PER_TICKER = 3
+GENERAL_NEWS_LIMIT = 18
+FOLLOWTHROUGH_SEED_COUNT = 20   # how many of yesterday's top gainers to persist + re-check
+FOLLOWTHROUGH_GAP_PCT = 2.0     # premarket % to count as "gapping again today"
+
+# --- FRED high-impact economic releases -----------------------------------
+# release_id -> calendar metadata. 'time_et' is the conventional release time
+# (FRED gives the scheduled DATE; the clock time is a fixed convention, labeled).
+FRED_RELEASES = [
+    {"key": "cpi",   "name": "CPI (Consumer Price Index)",      "release_id": 10, "series_id": "CPIAUCSL", "time_et": "08:30", "impact": "high"},
+    {"key": "ppi",   "name": "PPI (Producer Price Index)",      "release_id": 46, "series_id": "PPIACO",   "time_et": "08:30", "impact": "high"},
+    {"key": "jobs",  "name": "Employment Situation (Jobs)",     "release_id": 50, "series_id": "UNRATE",   "time_et": "08:30", "impact": "high"},
+    {"key": "pce",   "name": "Personal Income & Outlays (PCE)", "release_id": 54, "series_id": "PCEPI",    "time_et": "08:30", "impact": "high"},
+    {"key": "gdp",   "name": "Gross Domestic Product (GDP)",    "release_id": 53, "series_id": "GDP",      "time_et": "08:30", "impact": "med"},
+]
+
+
 def halt_code_meaning(code: str):
     """Return (human_label, category) for a halt/resumption reason code."""
     code = (code or "").strip().upper()

@@ -12,12 +12,22 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import util  # noqa: E402
-from sources import nasdaq_halts, sec_edgar  # noqa: E402
+from sources import (  # noqa: E402
+    nasdaq_halts, sec_edgar, regime, events, news, earnings,
+    sectors, followthrough, levels,
+)
 
-# (module_name, source_label, build_callable)
+# (module_name, source_label, build_callable) — order roughly = morning priority.
 MODULES = [
-    ("halts", nasdaq_halts.SOURCE, nasdaq_halts.build),
+    ("regime", regime.SOURCE, regime.build),
+    ("events", events.SOURCE, events.build),
+    ("news", news.SOURCE, news.build),
     ("sec", sec_edgar.SOURCE, sec_edgar.build),
+    ("sectors", sectors.SOURCE, sectors.build),
+    ("earnings", earnings.SOURCE, earnings.build),
+    ("followthrough", followthrough.SOURCE, followthrough.build),
+    ("levels", levels.SOURCE, levels.build),
+    ("halts", nasdaq_halts.SOURCE, nasdaq_halts.build),
 ]
 
 
