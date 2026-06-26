@@ -70,8 +70,8 @@ filter for the SEC dilution panel.
 - [x] Phase 0 — Scaffold + config
 - [x] Phase 1 — SEC EDGAR + Nasdaq halts pipeline
 - [x] Phase 2 — FRED + Finnhub modules
-- [ ] Phase 3 — Front-end panels
-- [ ] Phase 4 — Live halts panel (spoken alerts + countdowns)
+- [x] Phase 3 — Front-end panels
+- [x] Phase 4 — Live halts panel (spoken alerts + countdowns)
 - [ ] Phase 5 — GitHub Actions cron + Pages deploy
 
 ## Data sources & terms
