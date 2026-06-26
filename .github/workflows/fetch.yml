@@ -1,5 +1,6 @@
 name: Fetch data & deploy dashboard
 
+# Pre-market trading dashboard: scheduled data refresh + GitHub Pages deploy.
 # Refresh the pre-market data and publish the site.
 # GitHub Actions cron runs in UTC and can be delayed several minutes, so we run
 # hourly across the window that covers 4:00-9:00 AM ET in BOTH EDT and EST:
