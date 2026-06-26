@@ -1,0 +1,80 @@
+name: Fetch data & deploy dashboard
+
+# Refresh the pre-market data and publish the site.
+# GitHub Actions cron runs in UTC and can be delayed several minutes, so we run
+# hourly across the window that covers 4:00-9:00 AM ET in BOTH EDT and EST:
+#   EDT (summer): 4 ET = 08:00 UTC ... 9 ET = 13:00 UTC
+#   EST (winter): 4 ET = 09:00 UTC ... 9 ET = 14:00 UTC
+# => hourly 08:00-14:00 UTC, weekdays (markets closed on weekends).
+on:
+  schedule:
+    - cron: "0 8-14 * * 1-5"
+  workflow_dispatch: {}   # manual "Run workflow" button (one-click test)
+
+# Least-privilege; Pages deploy needs pages:write + id-token:write.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Don't pile up overlapping runs; let an in-progress deploy finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Day-2 follow-through needs yesterday's movers to persist between runs.
+      # CI is ephemeral, so cache history/ (best-effort; restores the latest prior
+      # cache via the prefix key, saves a fresh one each run). Builds up after day 1.
+      - name: Restore movers history
+        uses: actions/cache@v4
+        with:
+          path: history
+          key: movers-history-${{ github.run_id }}
+          restore-keys: |
+            movers-history-
+
+      - name: Fetch data (writes data/*.json)
+        env:
+          # Keys come from repo Secrets — never hard-coded, never logged.
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+        run: python fetch/main.py
+
+      - name: Assemble static site
+        # Publish only the static site + generated data — not source or .git.
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r css js data _site/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

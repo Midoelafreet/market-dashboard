@@ -65,6 +65,39 @@ committed or logged. `.env` is git-ignored.
 Edit `config/watchlist.json` — recurring large-caps for Key Levels, and an optional ticker
 filter for the SEC dilution panel.
 
+## Deployment & automation (GitHub Pages + Actions — free)
+
+The workflow [`.github/workflows/fetch.yml`](.github/workflows/fetch.yml) fetches fresh data and
+publishes the site automatically. One-time setup:
+
+1. **Create a GitHub repo and push this project** (`.env` is git-ignored and will not be pushed).
+2. **Add your keys as repo Secrets** — *Settings → Secrets and variables → Actions → New
+   repository secret*. Add each with the **exact** name:
+
+   | Secret name | Value | Required |
+   |---|---|---|
+   | `SEC_USER_AGENT` | `Mido frozen-cloud259@ditube.info` (your real name + email) | yes |
+   | `FRED_API_KEY` | your FRED key | yes |
+   | `FINNHUB_API_KEY` | your Finnhub key | yes |
+   | `ALPHAVANTAGE_API_KEY` | your Alpha Vantage key | optional |
+
+3. **Enable Pages from Actions** — *Settings → Pages → Build and deployment → Source =
+   **GitHub Actions***.
+4. **Test it now** — *Actions tab → "Fetch data & deploy dashboard" → Run workflow*
+   (the `workflow_dispatch` button). It fetches data and deploys; the run summary links to
+   your live URL (`https://<you>.github.io/<repo>/`).
+
+After that it runs **automatically, hourly 08:00–14:00 UTC on weekdays** — the window that
+covers 4:00–9:00 AM ET in both EDT and EST, with margin for cron delay. No manual steps.
+
+Notes:
+- Generated `data/*.json` is published as part of the Pages artifact — it is **not** committed,
+  so the repo stays clean and keys never touch the output.
+- The live halts panel (polling + spoken alerts) runs client-side in your browser while the page
+  is open; the scheduled job only writes the once/twice-a-morning JSON snapshot.
+- Day-2 Follow-Through persists yesterday's movers via Actions cache (best-effort); it populates
+  from the second scheduled run onward.
+
 ## Build status
 
 - [x] Phase 0 — Scaffold + config
@@ -72,7 +105,7 @@ filter for the SEC dilution panel.
 - [x] Phase 2 — FRED + Finnhub modules
 - [x] Phase 3 — Front-end panels
 - [x] Phase 4 — Live halts panel (spoken alerts + countdowns)
-- [ ] Phase 5 — GitHub Actions cron + Pages deploy
+- [x] Phase 5 — GitHub Actions cron + Pages deploy
 
 ## Data sources & terms
 
